@@ -4,23 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hikunofly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #160708;
-      --text-color: #e6caca;
-      --heading-color: #ffffff;
-      --muted-color: #9e6b6e;
-      --link-color: #ff8a8e;
-      --link-hover: #ffc2c4;
+      --bg-top: #140507;
+      --bg-mid: #1f070a;
+      --bg-bot: #0c0204;
+      --hill-far: rgba(66, 14, 21, 0.48);
+      --hill-mid: rgba(46, 9, 14, 0.72);
+      --hill-near: rgba(26, 4, 7, 0.92);
+      --text-color: #dec9cb;
+      --heading-color: #f7ebeb;
+      --link-color: #f08a93;
+      --link-underline: #b8323f;
+      --link-hover: #ffc7cc;
+      --btn-border: rgba(240, 138, 147, 0.25);
     }
 
     body.light-mode {
-      --bg-color: #fdf4f4;
-      --text-color: #381618;
-      --heading-color: #1f0809;
-      --muted-color: #824d50;
-      --link-color: #b81d24;
-      --link-hover: #7a0c11;
+      --bg-top: #f7ecee;
+      --bg-mid: #eddadd;
+      --bg-bot: #e3c8cc;
+      --hill-far: rgba(196, 134, 142, 0.35);
+      --hill-mid: rgba(173, 106, 115, 0.45);
+      --hill-near: rgba(145, 76, 86, 0.55);
+      --text-color: #2e0f13;
+      --heading-color: #170406;
+      --link-color: #9e1926;
+      --link-underline: #c9404d;
+      --link-hover: #5e0810;
+      --btn-border: rgba(158, 25, 38, 0.25);
     }
 
     * {
@@ -30,92 +45,157 @@
     }
 
     body {
-      background-color: var(--bg-color);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
       color: var(--text-color);
-      font-family: 'Courier New', Courier, monospace;
-      line-height: 1.7;
+      font-family: 'Space Mono', monospace;
+      line-height: 1.8;
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 40px 24px;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      padding: 32px 24px 72px;
+      position: relative;
+      overflow-x: hidden;
+      transition: color 0.3s ease;
+    }
+
+    /* Cahaya kabut merah tua lembut di belakang */
+    .ambient-glow {
+      position: fixed;
+      inset: -15%;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(120, 18, 30, 0.24) 0%, transparent 50%),
+        radial-gradient(circle at 82% 65%, rgba(92, 12, 22, 0.28) 0%, transparent 55%);
+      animation: fogPulse 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes fogPulse {
+      0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.85; }
+      100% { transform: scale(1.06) translate3d(-1.5%, 1.5%, 0); opacity: 1; }
+    }
+
+    /* Canvas untuk lanskap bukit bergerak & efek film grain */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    #grainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.22;
+      mix-blend-mode: overlay;
+      pointer-events: none;
     }
 
     .container {
       width: 100%;
-      max-width: 620px;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
     }
 
     .top-bar {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 36px;
+      gap: 14px;
+      margin-bottom: 34px;
     }
 
     .icon-btn {
-      background: none;
-      border: none;
+      background: rgba(20, 5, 7, 0.35);
+      backdrop-filter: blur(4px);
+      border: 1px solid transparent;
       color: var(--text-color);
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 4px 9px;
       border-radius: 4px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: opacity 0.2s;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    body.light-mode .icon-btn {
+      background: rgba(255, 255, 255, 0.45);
     }
 
     .icon-btn:hover {
-      opacity: 0.75;
+      border-color: var(--btn-border);
+      color: var(--heading-color);
     }
 
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Font pixel klasik ala datfooldive */
     h1 {
+      font-family: 'Silkscreen', monospace;
       color: var(--heading-color);
-      font-size: 2.2rem;
-      font-weight: bold;
-      letter-spacing: 1px;
-      margin-bottom: 24px;
+      font-size: clamp(2rem, 6vw, 2.6rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      margin-bottom: 26px;
+      text-shadow: 0 2px 18px rgba(185, 28, 44, 0.3);
     }
 
     h2 {
+      font-family: 'Space Mono', monospace;
       color: var(--heading-color);
-      font-size: 1.2rem;
-      font-weight: bold;
-      margin-top: 36px;
-      margin-bottom: 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 38px;
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
     }
 
     p {
-      font-size: 1rem;
-      margin-bottom: 16px;
+      font-size: 0.96rem;
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
     }
 
     .links {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 8px;
+      gap: 14px;
+      margin-top: 10px;
     }
 
     a {
       color: var(--link-color);
       text-decoration: underline;
-      text-underline-offset: 4px;
+      text-decoration-color: var(--link-underline);
+      text-underline-offset: 5px;
+      text-decoration-thickness: 1.5px;
       width: fit-content;
-      font-size: 1rem;
-      transition: color 0.2s;
+      font-size: 0.96rem;
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
     }
 
     a:hover {
       color: var(--link-hover);
+      text-decoration-color: var(--link-hover);
     }
   </style>
 </head>
 <body>
+  <div class="ambient-glow"></div>
+  <canvas id="sceneCanvas"></canvas>
+  <canvas id="grainCanvas"></canvas>
+
   <div class="container">
     <div class="top-bar">
       <button class="icon-btn" id="lang-toggle" title="Switch Language">🇬🇧 EN</button>
@@ -176,6 +256,120 @@
       document.body.classList.toggle("light-mode");
       themeBtn.textContent = document.body.classList.contains("light-mode") ? "☀" : "☾";
     });
+
+    // === 1. Lanskap Bukit & Kabut Dark Red Bergerak (Ala Datfooldive) ===
+    const sceneCanvas = document.getElementById("sceneCanvas");
+    const sCtx = sceneCanvas.getContext("2d");
+
+    // === 2. Tekstur Film Grain Analog ===
+    const grainCanvas = document.getElementById("grainCanvas");
+    const gCtx = grainCanvas.getContext("2d");
+
+    let w, h;
+    function resize() {
+      w = sceneCanvas.width = grainCanvas.width = window.innerWidth;
+      h = sceneCanvas.height = grainCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Pola noise tile 180x180 supaya super ringan di HP
+    const noiseTile = document.createElement("canvas");
+    noiseTile.width = 180;
+    noiseTile.height = 180;
+    const nCtx = noiseTile.getContext("2d");
+    const imgData = nCtx.createImageData(180, 180);
+    for (let i = 0; i < imgData.data.length; i += 4) {
+      const v = Math.floor(Math.random() * 255);
+      imgData.data[i] = v;
+      imgData.data[i + 1] = Math.floor(v * 0.65);
+      imgData.data[i + 2] = Math.floor(v * 0.65);
+      imgData.data[i + 3] = 55;
+    }
+    nCtx.putImageData(imgData, 0, 0);
+    const grainPattern = gCtx.createPattern(noiseTile, "repeat");
+
+    // Debu cahaya merah redup melayang pelan
+    const motes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.6 + 0.5,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: -Math.random() * 0.25 - 0.06,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawWaveLayer(time, baseHeightRatio, amp1, freq1, amp2, freq2, speed, color) {
+      sCtx.beginPath();
+      sCtx.moveTo(0, h);
+      const step = Math.max(8, Math.floor(w / 90));
+      for (let x = 0; x <= w + step; x += step) {
+        const y =
+          h * baseHeightRatio +
+          Math.sin(x * freq1 + time * speed) * amp1 +
+          Math.cos(x * freq2 - time * speed * 0.7) * amp2;
+        sCtx.lineTo(x, y);
+      }
+      sCtx.lineTo(w, h);
+      sCtx.closePath();
+      sCtx.fillStyle = color;
+      sCtx.fill();
+    }
+
+    let t = 0;
+    let frame = 0;
+
+    function render() {
+      t += 0.008;
+      frame++;
+
+      const styles = getComputedStyle(document.body);
+      const hillFar = styles.getPropertyValue("--hill-far").trim();
+      const hillMid = styles.getPropertyValue("--hill-mid").trim();
+      const hillNear = styles.getPropertyValue("--hill-near").trim();
+      const isLight = document.body.classList.contains("light-mode");
+
+      // Gambar siluet bukit bergelombang perlahan di bagian bawah
+      sCtx.clearRect(0, 0, w, h);
+      drawWaveLayer(t, 0.76, 22, 0.0032, 12, 0.007, 0.6, hillFar);
+      drawWaveLayer(t + 2.1, 0.82, 18, 0.0041, 10, 0.0085, 0.9, hillMid);
+      drawWaveLayer(t + 4.3, 0.89, 14, 0.0052, 8, 0.01, 1.2, hillNear);
+
+      // Gambar partikel atmosfer tipis
+      for (const m of motes) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.phase += 0.02;
+
+        if (m.y < -10) m.y = h + 10;
+        if (m.x < -10) m.x = w + 10;
+        if (m.x > w + 10) m.x = -10;
+
+        const alpha = (Math.sin(m.phase) * 0.5 + 0.5) * (isLight ? 0.25 : 0.42);
+        sCtx.beginPath();
+        sCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        sCtx.fillStyle = isLight
+          ? `rgba(158, 25, 38, ${alpha})`
+          : `rgba(235, 85, 98, ${alpha})`;
+        sCtx.fill();
+      }
+
+      // Update tekstur grain setiap 2 frame agar terasa hidup seperti layar film
+      if (frame % 2 === 0) {
+        gCtx.clearRect(0, 0, w, h);
+        gCtx.save();
+        const ox = Math.floor(Math.random() * 180);
+        const oy = Math.floor(Math.random() * 180);
+        gCtx.translate(ox, oy);
+        gCtx.fillStyle = grainPattern;
+        gCtx.fillRect(-180, -180, w + 360, h + 360);
+        gCtx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    render();
   </script>
 </body>
 </html>
